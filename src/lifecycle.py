@@ -9,12 +9,21 @@ import subprocess
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
-from importlib.metadata import distribution
 from pathlib import Path
 from urllib.parse import urlparse
 
-PACKAGE_NAME = "incident-harness"
-DEFAULT_RELEASE_REPOSITORY = "Isaac12x/incident-resolver-agent"
+from .version import installed_distribution
+
+PACKAGE_NAME = "incident-agent"
+LEGACY_PACKAGE_NAME = "incident-harness"
+RUNTIME_DIRECTORY_NAME = "incident-harness"
+DEFAULT_RELEASE_REPOSITORY = "Isaac12x/incident-agent"
+
+
+def installed_package_name() -> str:
+    """Return the current or legacy distribution name for an existing install."""
+    name, _ = installed_distribution()
+    return name or PACKAGE_NAME
 
 
 def release_asset_url(
@@ -42,12 +51,12 @@ def release_asset_url(
         candidates = [item for item in candidates if item.get("name") == asset]
     else:
         candidates = [
-            item
-            for item in candidates
-            if item.get("name", "").startswith("incident_harness-")
+            item for item in candidates if item.get("name", "").startswith("incident_agent-")
+        ] or [
+            item for item in candidates if item.get("name", "").startswith("incident_harness-")
         ]
     if not candidates or not candidates[0].get("browser_download_url"):
-        requested = asset or "incident_harness wheel"
+        requested = asset or "incident-agent wheel"
         raise RuntimeError(f"release {repository}@{version} has no {requested} asset")
     return candidates[0]["browser_download_url"]
 
@@ -66,7 +75,10 @@ def installation_source() -> str:
 def installed_release_repository() -> str | None:
     """Return the GitHub repository recorded for a release wheel install."""
     try:
-        metadata = distribution(PACKAGE_NAME).read_text("direct_url.json")
+        _, installed = installed_distribution()
+        if installed is None:
+            return None
+        metadata = installed.read_text("direct_url.json")
     except Exception:
         return None
     if not metadata:
@@ -87,7 +99,10 @@ def installed_release_repository() -> str | None:
 def installed_git_repository() -> str | None:
     """Return the GitHub repository recorded for a Git source install."""
     try:
-        metadata = distribution(PACKAGE_NAME).read_text("direct_url.json")
+        _, installed = installed_distribution()
+        if installed is None:
+            return None
+        metadata = installed.read_text("direct_url.json")
     except Exception:
         return None
     if not metadata:
@@ -262,13 +277,13 @@ def default_config_path(cwd: Path | None = None) -> Path:
     if local.exists() or (root / ".agent").is_dir():
         return local
     config_root = Path(os.environ.get("XDG_CONFIG_HOME", "~/.config")).expanduser()
-    return config_root / PACKAGE_NAME / "config.toml"
+    return config_root / RUNTIME_DIRECTORY_NAME / "config.toml"
 
 
 def default_runtime_path() -> Path:
     """Return the persistent per-user state directory used by installed runs."""
     state_root = Path(os.environ.get("XDG_STATE_HOME", "~/.local/state")).expanduser()
-    return state_root / PACKAGE_NAME
+    return state_root / RUNTIME_DIRECTORY_NAME
 
 
 def bootstrap(config_path: Path) -> Path:
@@ -349,13 +364,14 @@ def update_installation(
             if not repository and channel is None:
                 # Keep uv's recorded source for custom/local installs. Resolving
                 # an unknown install to the upstream repository would change it.
+                package_name = installed_package_name()
                 command = [
                     uv,
                     "tool",
                     "upgrade",
                     "--reinstall-package",
-                    PACKAGE_NAME,
-                    PACKAGE_NAME,
+                    package_name,
+                    package_name,
                 ]
             else:
                 repository = repository or DEFAULT_RELEASE_REPOSITORY
@@ -365,14 +381,19 @@ def update_installation(
                 uv,
                 "tool",
                 "install",
+                "--force",
                 "--refresh",
                 "--upgrade",
-                "--from",
                 source,
-                PACKAGE_NAME,
             ]
     elif explicit_source:
-        command = [uv, "tool", "install", "--force", "--from", installation_source(), PACKAGE_NAME]
+        command = [
+            uv,
+            "tool",
+            "install",
+            "--force",
+            installation_source(),
+        ]
     elif (repository := installed_release_repository()) or (
         repository := installed_git_repository()
     ):
@@ -381,9 +402,7 @@ def update_installation(
             "tool",
             "install",
             "--force",
-            "--from",
             release_asset_url(repository=repository),
-            PACKAGE_NAME,
         ]
     else:
         command = [uv, "tool", "upgrade", PACKAGE_NAME]

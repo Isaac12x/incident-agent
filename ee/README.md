@@ -1,8 +1,8 @@
 <div align="center">
 
-# Incident Harness Enterprise
+# Incident Agent Enterprise
 
-[Open a licensing inquiry](https://github.com/Isaac12x/incident-resolver-agent/issues/new?title=Enterprise%20licensing%20inquiry)
+[Open a licensing inquiry](https://github.com/Isaac12x/incident-agent/issues/new?title=Enterprise%20licensing%20inquiry)
 
 </div>
 

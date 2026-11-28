@@ -186,7 +186,7 @@ def create_dashboard(root: Path, *, port: int = 8766, nonce: str = "") -> FastAP
     instance_generation = nonce or secrets.token_urlsafe(16)
     app_instance_id = secrets.token_urlsafe(16)
     poller = _Poller(reader)
-    app = FastAPI(title="Incident Harness Dashboard", docs_url=None, redoc_url=None)
+    app = FastAPI(title="Incident Agent Dashboard", docs_url=None, redoc_url=None)
     app.state.port = port
     app.state.generation = instance_generation
     app.state.instance_id = app_instance_id

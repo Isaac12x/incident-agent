@@ -1,4 +1,4 @@
-"""Textual configuration editor for the complete incident harness."""
+"""Textual configuration editor for the complete incident agent."""
 
 from __future__ import annotations
 
@@ -105,7 +105,7 @@ def _style_cli_help(plain: str) -> Text:
 class ConfigurationApp(App[None]):
     """A tabbed, form-based editor that never asks for secret values."""
 
-    TITLE = "Incident Harness"
+    TITLE = "Incident Agent"
     SUB_TITLE = "Configuration"
     BINDINGS = [
         Binding("ctrl+s", "save", "Save", priority=True),

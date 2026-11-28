@@ -1,4 +1,4 @@
-# Releasing Incident Harness
+# Releasing Incident Agent
 
 The default curl installer tracks the latest merged source and requires Git. In stable
 mode it resolves a versioned wheel from the GitHub release API. Release assets are built
@@ -46,13 +46,13 @@ gh release upload v0.4.3 install.sh /tmp/SHA256SUMS
 Verify the release asset before announcing the release:
 
 ```bash
-curl -fI https://github.com/Isaac12x/incident-resolver-agent/releases/latest/download/incident_harness-0.4.3-py3-none-any.whl
+curl -fI https://github.com/Isaac12x/incident-agent/releases/latest/download/incident_harness-0.4.3-py3-none-any.whl
 ```
 
 ## Installer behavior
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Isaac12x/incident-resolver-agent/master/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Isaac12x/incident-agent/master/install.sh | sh
 ```
 
 The default fetches the repository's default branch with a refreshed source cache.
@@ -82,8 +82,8 @@ Use a temporary uv tool directory to avoid changing the operator's installation:
 tool_dir=$(mktemp -d)
 bin_dir=$(mktemp -d)
 UV_TOOL_DIR="$tool_dir" UV_TOOL_BIN_DIR="$bin_dir" uv tool install \
-  --from https://github.com/Isaac12x/incident-resolver-agent/releases/latest/download/incident_harness-0.4.3-py3-none-any.whl \
-  incident-harness
+  --from https://github.com/Isaac12x/incident-agent/releases/latest/download/incident_harness-0.4.3-py3-none-any.whl \
+  incident-agent
 "$bin_dir/incident-agent" --help
 rm -rf "$tool_dir"
 rm -rf "$bin_dir"

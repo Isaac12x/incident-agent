@@ -1,6 +1,6 @@
 # Pull request conflict recovery
 
-Incident Harness listens for GitHub `pull_request` webhooks. A recovery starts
+Incident Agent listens for GitHub `pull_request` webhooks. A recovery starts
 only when the payload contains `pull_request.mergeable_state: "dirty"` and a
 matching tracked pull request. GitHub can report `unknown` while it is still
 calculating mergeability; that state is ignored so the worker does not create

@@ -1,5 +1,5 @@
 [Unit]
-Description=Incident Harness task worker
+Description=Incident Agent task worker
 Documentation=file:///opt/incident-harness/README.md
 After=network-online.target incident-harness-http.service
 Wants=network-online.target

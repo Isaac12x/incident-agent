@@ -66,8 +66,25 @@ def test_installer_resolves_release_wheel_and_invokes_uv(tmp_path: Path) -> None
     )
     assert result.returncode == 0
     assert "releases/latest" in log
-    assert "uv tool install --refresh --force --from" in log
+    assert (
+        "uv tool install --refresh --force "
+        "https://example.test/incident_harness-0.2.0-py3-none-any.whl"
+    ) in log
     assert "incident_harness-0.2.0-py3-none-any.whl" in log
+
+
+def test_installer_prefers_renamed_wheel_when_both_exist(tmp_path: Path) -> None:
+    release = {
+        "assets": [
+            {"name": "incident_harness-0.4.3-py3-none-any.whl", "browser_download_url": "https://example/old.whl"},
+            {"name": "incident_agent-0.4.4-py3-none-any.whl", "browser_download_url": "https://example/incident_agent-0.4.4-py3-none-any.whl"},
+        ]
+    }
+    result, log = _run_installer(
+        tmp_path, INCIDENT_HARNESS_CHANNEL="stable", _fake={"release": release}
+    )
+    assert result.returncode == 0
+    assert "https://example/incident_agent-0.4.4-py3-none-any.whl" in log
 
 
 def test_installer_source_override_skips_release_lookup(tmp_path: Path) -> None:
@@ -77,7 +94,7 @@ def test_installer_source_override_skips_release_lookup(tmp_path: Path) -> None:
     )
     assert result.returncode == 0
     assert "releases/latest" not in log
-    assert "uv tool install --refresh --force --from git+https://example.test/fork.git@main" in log
+    assert "uv tool install --refresh --force git+https://example.test/fork.git@main" in log
 
 
 def test_installer_defaults_to_fork_default_branch_without_release_lookup(tmp_path: Path) -> None:
@@ -85,8 +102,8 @@ def test_installer_defaults_to_fork_default_branch_without_release_lookup(tmp_pa
     assert result.returncode == 0
     assert "curl " not in log
     assert (
-        "uv tool install --refresh --force --from "
-        "git+https://github.com/example/fork.git incident-harness"
+        "uv tool install --refresh --force "
+        "git+https://github.com/example/fork.git"
     ) in log
 
 
@@ -105,7 +122,7 @@ def test_installer_version_latest_explicitly_selects_release(tmp_path: Path) -> 
     assert result.returncode == 0
     assert "releases/latest" in log
     assert (
-        "uv tool install --refresh --force --from "
+        "uv tool install --refresh --force "
         "https://example.test/incident_harness-0.3.0-py3-none-any.whl" in log
     )
 
@@ -123,8 +140,8 @@ def test_installer_propagates_uv_failure(tmp_path: Path) -> None:
     result, log = _run_installer(tmp_path, _fake={"uv_failure": "19"})
     assert result.returncode == 19
     assert (
-        "uv tool install --refresh --force --from "
-        "git+https://github.com/Isaac12x/incident-resolver-agent.git" in log
+        "uv tool install --refresh --force "
+        "git+https://github.com/Isaac12x/incident-agent.git" in log
     )
 
 

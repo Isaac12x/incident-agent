@@ -1,5 +1,5 @@
 [project]
-name = "incident-harness"
+name = "incident-agent"
 version = "0.4.3"
 description = "A durable agent harness that turns production incidents into verified fixes"
 readme = "README.md"

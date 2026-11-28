@@ -6,14 +6,24 @@ import json
 from importlib import metadata
 from typing import Any
 
-PACKAGE_NAME = "incident-harness"
+PACKAGE_NAME = "incident-agent"
+LEGACY_PACKAGE_NAME = "incident-harness"
+
+
+def installed_distribution():
+    """Return the installed distribution name and metadata, including the old name."""
+    for name in (PACKAGE_NAME, LEGACY_PACKAGE_NAME):
+        try:
+            return name, metadata.distribution(name)
+        except metadata.PackageNotFoundError:
+            continue
+    return None, None
 
 
 def get_version_info() -> dict[str, str | None]:
     """Return installed package version and its VCS commit when available."""
-    try:
-        distribution = metadata.distribution(PACKAGE_NAME)
-    except metadata.PackageNotFoundError:
+    _name, distribution = installed_distribution()
+    if distribution is None:
         return {"name": PACKAGE_NAME, "version": "unknown", "commit": None}
 
     commit: str | None = None

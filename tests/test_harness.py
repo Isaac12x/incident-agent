@@ -963,7 +963,7 @@ def test_server_health_submission_resources_and_github_security(
         events = client.get(f"/mcp/resources/tasks/{task_id}/events").json()
         assert events[0]["type"] == "task.received"
         assert client.get(f"/mcp/resources/tasks/{task_id}/result").json()["result"] is None
-        assert client.get("/.well-known/agent-card.json").json()["name"] == "Incident Harness"
+        assert client.get("/.well-known/agent-card.json").json()["name"] == "Incident Agent"
         assert client.get("/a2a/tasks/missing").status_code == 404
         assert client.post(f"/a2a/tasks/{task_id}/cancel").json()["state"] == "cancelled"
         assert client.post("/hooks/github", content=b"{}").status_code == 401

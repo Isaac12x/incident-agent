@@ -5,11 +5,11 @@ set -eu
 # Set INCIDENT_HARNESS_CHANNEL=stable to install a release wheel. Override
 # INCIDENT_HARNESS_SOURCE for a fork, Git revision, or directly hosted wheel.
 # INCIDENT_HARNESS_VERSION may be a tag such as v0.3.0.
-REPOSITORY=${INCIDENT_HARNESS_REPOSITORY:-Isaac12x/incident-resolver-agent}
+REPOSITORY=${INCIDENT_HARNESS_REPOSITORY:-Isaac12x/incident-agent}
 VERSION=${INCIDENT_HARNESS_VERSION:-latest}
 ASSET=${INCIDENT_HARNESS_RELEASE_ASSET:-}
 CHANNEL=${INCIDENT_HARNESS_CHANNEL:-}
-PACKAGE=${INCIDENT_HARNESS_PACKAGE:-incident-harness}
+PACKAGE=${INCIDENT_HARNESS_PACKAGE:-incident-agent}
 
 if [ -n "$CHANNEL" ] && [ "$CHANNEL" != stable ] && [ "$CHANNEL" != nightly ]; then
   printf '%s\n' 'INCIDENT_HARNESS_CHANNEL must be stable or nightly.' >&2
@@ -41,7 +41,7 @@ if [ -z "${INCIDENT_HARNESS_SOURCE:-}" ] && {
     printf '%s\n' 'curl is required to download the release wheel.' >&2
     exit 1
   fi
-  temporary_directory=$(mktemp -d "${TMPDIR:-/tmp}/incident-harness.XXXXXX")
+  temporary_directory=$(mktemp -d "${TMPDIR:-/tmp}/incident-agent.XXXXXX")
   trap 'rm -rf "$temporary_directory"' EXIT HUP INT TERM
   release_endpoint="https://api.github.com/repos/$REPOSITORY/releases/latest"
   if [ "$VERSION" != latest ]; then
@@ -56,7 +56,10 @@ if [ -z "${INCIDENT_HARNESS_SOURCE:-}" ] && {
     asset_pattern=$(printf '%s' "$ASSET" | sed 's/[.[\*^$\\]/\\&/g')
     asset_url=$(sed -n "s/.*\"browser_download_url\": \"\(https:[^\"]*\/$asset_pattern\)\".*/\1/p" "$release_json" | head -n 1)
   else
-    asset_url=$(sed -n 's/.*"browser_download_url": "\(https:[^"]*\/incident_harness-[0-9][^"]*\.whl\)".*/\1/p' "$release_json" | head -n 1)
+    asset_url=$(sed -n 's/.*"browser_download_url": "\(https:[^"]*\/incident_agent-[0-9][^"]*\.whl\)".*/\1/p' "$release_json" | head -n 1)
+    if [ -z "$asset_url" ]; then
+      asset_url=$(sed -n 's/.*"browser_download_url": "\(https:[^"]*\/incident_harness-[0-9][^"]*\.whl\)".*/\1/p' "$release_json" | head -n 1)
+    fi
   fi
   if [ -z "$asset_url" ]; then
     printf '%s\n' 'Release metadata does not contain a wheel asset.' >&2
@@ -92,6 +95,10 @@ if [ -z "${INCIDENT_HARNESS_SOURCE:-}" ] && [ "$CHANNEL" != stable ] &&
   [ -z "${INCIDENT_HARNESS_SHA256:-}" ]; then
   SOURCE="git+https://github.com/$REPOSITORY.git"
 fi
-uv tool install --refresh --force --from "$SOURCE" "$PACKAGE"
-printf '%s\n' "Installed $PACKAGE in uv's isolated tool environment."
+if [ "${INCIDENT_HARNESS_PACKAGE+x}" = x ]; then
+  uv tool install --refresh --force --from "$SOURCE" "$PACKAGE"
+else
+  uv tool install --refresh --force "$SOURCE"
+fi
+printf '%s\n' "Installed package in uv's isolated tool environment."
 printf '%s\n' 'Run: incident-agent init && incident-agent config'
