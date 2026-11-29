@@ -85,7 +85,7 @@ def create_server(application: Application, *, run_worker: bool = True) -> FastA
         await application.connectors.stop()
 
     server = FastAPI(
-        title="Incident Harness",
+        title="Incident Agent",
         version="0.1.0",
         lifespan=lifespan,
     )
@@ -324,7 +324,7 @@ def create_server(application: Application, *, run_worker: bool = True) -> FastA
     @server.get("/.well-known/agent-card.json")
     async def agent_card() -> dict[str, Any]:
         return {
-            "name": "Incident Harness",
+        "name": "Incident Agent",
             "description": "Investigates incidents and delivers verified pull requests",
             "url": application.config.server.public_url or "/a2a",
             "capabilities": {"streaming": False, "pushNotifications": False},

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install Incident Harness as a systemd service on CentOS/RHEL 7+.
+# Install Incident Agent as a systemd service on CentOS/RHEL 7+.
 # Run as root from the repository checkout:
 #   ./deploy/systemd/install-centos.sh
 set -euo pipefail

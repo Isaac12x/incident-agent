@@ -1,5 +1,5 @@
 [Unit]
-Description=Incident Harness (split HTTP intake + worker)
+Description=Incident Agent (split HTTP intake + worker)
 Documentation=file:///opt/incident-harness/README.md
 Requires=incident-harness-http.service incident-harness-worker.service
 Conflicts=incident-harness.service

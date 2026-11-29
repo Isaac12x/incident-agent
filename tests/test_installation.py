@@ -103,7 +103,7 @@ def test_installation_source_resolves_release_pins(monkeypatch) -> None:
         "src.lifecycle.release_asset_url",
         lambda **kwargs: f"https://github.com/{kwargs['repository']}/{kwargs['version']}.whl",
     )
-    assert installation_source() == "https://github.com/Isaac12x/incident-resolver-agent/v0.3.0.whl"
+    assert installation_source() == "https://github.com/Isaac12x/incident-agent/v0.3.0.whl"
 
 
 def test_installation_source_supports_pinned_release_and_fork(monkeypatch) -> None:
@@ -133,7 +133,7 @@ def test_installed_release_repository_reads_direct_url(monkeypatch) -> None:
             assert name == "direct_url.json"
             return '{"url":"https://github.com/example/fork/releases/download/v0.2.0/incident_harness-0.2.0-py3-none-any.whl"}'
 
-    monkeypatch.setattr("src.lifecycle.distribution", lambda _: Metadata())
+    monkeypatch.setattr("src.version.metadata.distribution", lambda _: Metadata())
     assert installed_release_repository() == "example/fork"
 
 
@@ -154,15 +154,15 @@ def test_unknown_installed_source_preserves_upgrade_target_and_refreshes(monkeyp
         "tool",
         "upgrade",
         "--reinstall-package",
-        "incident-harness",
-        "incident-harness",
+        "incident-agent",
+        "incident-agent",
     ]
 
 
 def test_default_update_tracks_default_branch_and_refreshes(monkeypatch) -> None:
     monkeypatch.setattr("src.lifecycle.shutil.which", lambda _: "/usr/bin/uv")
     monkeypatch.setattr(
-        "src.lifecycle.installed_git_repository", lambda: "Isaac12x/incident-resolver-agent"
+        "src.lifecycle.installed_git_repository", lambda: "Isaac12x/incident-agent"
     )
     commands = []
 
@@ -176,11 +176,10 @@ def test_default_update_tracks_default_branch_and_refreshes(monkeypatch) -> None
         "/usr/bin/uv",
         "tool",
         "install",
+        "--force",
         "--refresh",
         "--upgrade",
-        "--from",
-        "git+https://github.com/Isaac12x/incident-resolver-agent.git",
-        "incident-harness",
+        "git+https://github.com/Isaac12x/incident-agent.git",
     ]
     assert commands[1] == commands[0]
 
@@ -193,7 +192,7 @@ def test_default_update_refreshes_same_version_git_checkout(
     repository.mkdir()
     (repository / "pyproject.toml").write_text(
         "[build-system]\nrequires = []\nbuild-backend = 'backend'\nbackend-path = ['.']\n"
-        "[project]\nname = 'incident-harness'\nversion = '0.1.0'\n"
+        "[project]\nname = 'incident-agent'\nversion = '0.1.0'\n"
         "[project.scripts]\nincident-agent = 'incident_harness:main'\n",
         encoding="utf-8",
     )
@@ -201,19 +200,19 @@ def test_default_update_refreshes_same_version_git_checkout(
         """from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
-NAME = 'incident_harness-0.1.0-py3-none-any.whl'
+NAME = 'incident_agent-0.1.0-py3-none-any.whl'
 
 def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
     files = {
         'incident_harness.py': Path(__file__).with_name('incident_harness.py').read_text(),
-        'incident_harness-0.1.0.dist-info/METADATA': (
-            'Metadata-Version: 2.1\\nName: incident-harness\\nVersion: 0.1.0\\n'
+        'incident_agent-0.1.0.dist-info/METADATA': (
+            'Metadata-Version: 2.1\\nName: incident-agent\\nVersion: 0.1.0\\n'
         ),
-        'incident_harness-0.1.0.dist-info/WHEEL': (
+        'incident_agent-0.1.0.dist-info/WHEEL': (
             'Wheel-Version: 1.0\\nGenerator: local-test\\nRoot-Is-Purelib: true\\n'
             'Tag: py3-none-any\\n'
         ),
-        'incident_harness-0.1.0.dist-info/entry_points.txt': (
+        'incident_agent-0.1.0.dist-info/entry_points.txt': (
             '[console_scripts]\\nincident-agent = incident_harness:main\\n'
         ),
     }
@@ -221,7 +220,7 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
     with ZipFile(path, 'w', ZIP_DEFLATED) as wheel:
         for name, content in files.items():
             wheel.writestr(name, content)
-        wheel.writestr('incident_harness-0.1.0.dist-info/RECORD', '')
+        wheel.writestr('incident_agent-0.1.0.dist-info/RECORD', '')
     return NAME
 """,
         encoding="utf-8",
@@ -280,7 +279,7 @@ def test_bare_update_honors_explicit_release_pin(monkeypatch) -> None:
             commands.append(command) or CompletedProcess(command, 0, "updated", "")
         ),
     )
-    assert commands[0][-2:] == ["https://example/example/fork/v0.3.0.whl", "incident-harness"]
+    assert commands[0][-1] == "https://example/example/fork/v0.3.0.whl"
 
 
 def test_stable_update_returns_default_git_install_to_release(monkeypatch) -> None:
@@ -288,7 +287,7 @@ def test_stable_update_returns_default_git_install_to_release(monkeypatch) -> No
     monkeypatch.setattr("src.lifecycle.installed_release_repository", lambda: None)
     monkeypatch.setattr(
         "src.lifecycle.installed_git_repository",
-        lambda: "Isaac12x/incident-resolver-agent",
+        lambda: "Isaac12x/incident-agent",
     )
     monkeypatch.setattr(
         "src.lifecycle.release_asset_url", lambda **_: "https://example/release.whl"
@@ -305,9 +304,7 @@ def test_stable_update_returns_default_git_install_to_release(monkeypatch) -> No
         "tool",
         "install",
         "--force",
-        "--from",
         "https://example/release.whl",
-        "incident-harness",
     ]
 
 
@@ -328,7 +325,7 @@ def test_fork_default_update_preserves_repository_and_stable_returns_to_release(
             commands.append(command) or CompletedProcess(command, 0, "updated", "")
         ),
     )
-    assert commands[0][-2:] == ["https://example/example/fork.whl", "incident-harness"]
+    assert commands[0][-1] == "https://example/example/fork.whl"
     commands.clear()
     update_installation(
         channel="nightly",
@@ -370,7 +367,7 @@ def test_nightly_update_preserves_explicit_source(monkeypatch) -> None:
             commands.append(command) or CompletedProcess(command, 0, "updated", "")
         ),
     )
-    assert commands[0][-2:] == ["git+https://example.test/fork.git", "incident-harness"]
+    assert commands[0][-1] == "git+https://example.test/fork.git"
 
 
 def test_nightly_update_uses_explicit_repository(monkeypatch) -> None:
@@ -426,6 +423,27 @@ def test_release_asset_url_selects_project_wheel() -> None:
     assert release_asset_url(opener=lambda *_args, **_kwargs: response).endswith(
         "incident_harness-0.2.0-py3-none-any.whl"
     )
+
+
+def test_release_asset_url_prefers_renamed_wheel_when_both_exist() -> None:
+    import io
+
+    from src.lifecycle import release_asset_url
+
+    class Response(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            self.close()
+
+    response = Response(
+        b'{"assets":[{"name":"incident_harness-0.4.3-py3-none-any.whl",'
+        b'"browser_download_url":"https://example/old.whl"},'
+        b'{"name":"incident_agent-0.4.4-py3-none-any.whl",'
+        b'"browser_download_url":"https://example/new.whl"}]}'
+    )
+    assert release_asset_url(opener=lambda *_args, **_kwargs: response) == "https://example/new.whl"
 
 
 @pytest.mark.parametrize("payload", [b"not-json", b'{"assets": []}'])
@@ -490,7 +508,9 @@ def test_installed_release_repository_rejects_non_release_sources(monkeypatch) -
         '{"url":"https://github.com/example/fork.git"}',
         '{"url":"https://example.test/releases/download/v1/wheel.whl"}',
     ):
-        monkeypatch.setattr("src.lifecycle.distribution", lambda _, value=value: Metadata(value))
+        monkeypatch.setattr(
+            "src.version.metadata.distribution", lambda _, value=value: Metadata(value)
+        )
         assert installed_release_repository() is None
 
 
@@ -501,7 +521,7 @@ def test_installed_git_repository_reads_github_source(monkeypatch) -> None:
         def read_text(self, _):
             return '{"url":"git+https://github.com/example/fork.git","vcs_info":{"vcs":"git"}}'
 
-    monkeypatch.setattr("src.lifecycle.distribution", lambda _: Metadata())
+    monkeypatch.setattr("src.version.metadata.distribution", lambda _: Metadata())
     assert installed_git_repository() == "example/fork"
 
 
@@ -526,7 +546,7 @@ def test_installed_git_repository_rejects_missing_or_non_github_metadata(
                 raise OSError("metadata unavailable")
             return metadata
 
-    monkeypatch.setattr("src.lifecycle.distribution", lambda _: Metadata())
+    monkeypatch.setattr("src.version.metadata.distribution", lambda _: Metadata())
     assert installed_git_repository() is None
 
 

@@ -1,5 +1,5 @@
 [Unit]
-Description=Incident Harness HTTP intake (webhooks only)
+Description=Incident Agent HTTP intake (webhooks only)
 Documentation=file:///opt/incident-harness/README.md
 After=network-online.target
 Wants=network-online.target

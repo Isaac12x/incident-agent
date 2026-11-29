@@ -306,11 +306,11 @@ These variables are read directly rather than stored as TOML options. Credential
 | `XDG_CONFIG_HOME` | `~/.config` | Parent directory for the per-user `incident-harness/config.toml`. |
 | `XDG_STATE_HOME` | `~/.local/state` | Parent directory used for new per-user runtime state. Existing `runtime_root` values are retained. |
 | `INCIDENT_HARNESS_SOURCE` | Default-branch Git source | Explicit Git revision, fork, local path, or wheel URL for installation and update. |
-| `INCIDENT_HARNESS_REPOSITORY` | `Isaac12x/incident-resolver-agent` | GitHub repository to install from (default branch or stable release). |
+| `INCIDENT_HARNESS_REPOSITORY` | `Isaac12x/incident-agent` | GitHub repository to install from (default branch or stable release). |
 | `INCIDENT_HARNESS_CHANNEL` | `nightly` | Installer only: `nightly` for default-branch source or `stable` for release wheels. Explicit release pins select stable when unset. |
 | `INCIDENT_HARNESS_VERSION` | Unset | Release tag, such as `v0.3.0`; selects stable when no channel is given. |
-| `INCIDENT_HARNESS_RELEASE_ASSET` | First `incident_harness-*.whl` asset | Exact wheel asset name to select from the release. |
-| `INCIDENT_HARNESS_PACKAGE` | `incident-harness` | Package name installed by `install.sh`. |
+| `INCIDENT_HARNESS_RELEASE_ASSET` | First `incident_agent-*.whl` asset | Exact wheel asset name to select from the release; legacy `incident_harness` wheels remain supported. |
+| `INCIDENT_HARNESS_PACKAGE` | `incident-agent` | Package name installed by `install.sh`. |
 | `INTELLIGENCE_ENABLE_DOWNLOAD` | Unset | Any nonempty value allows automatic vector-index builds to download sentence-transformer weights; even `"0"` enables it. Unset it to require cached weights for automatic builds. Explicit rebuilds can allow downloads independently. Optional vector dependencies are still required. |
 
 ## Operational notes

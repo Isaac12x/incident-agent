@@ -1,4 +1,4 @@
-"""Shared, serialisable domain models for the incident harness."""
+"""Shared, serialisable domain models for Incident Agent."""
 
 from __future__ import annotations
 

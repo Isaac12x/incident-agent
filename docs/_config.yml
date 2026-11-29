@@ -1,5 +1,5 @@
-title: Incident Harness
-description: Configuration and operator documentation for Incident Harness.
+title: Incident Agent
+description: Configuration and operator documentation for Incident Agent.
 theme: jekyll-theme-primer
 plugins:
   - jekyll-relative-links

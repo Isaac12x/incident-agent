@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Rename the Python distribution to `incident-agent` and use the renamed GitHub repository
+  for installs, updates, and release documentation. Keep legacy distribution metadata and
+  runtime configuration/state directories readable during upgrades.
 - Added a regression replay for GitHub conflict recovery covering dirty and unknown
   mergeability against the pre-refactor behavior.
 

@@ -1,4 +1,4 @@
-# Incident Harness
+# Incident Agent
 
 A durable, long-horizon agent harness that turns production incidents into locally tested,
 deployment-verified pull requests. Every intake protocol uses one durable workflow, so
@@ -42,7 +42,7 @@ The installer fetches the latest merged code from the default branch without req
 a local checkout. Re-running it refreshes the source even when the package version is unchanged:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Isaac12x/incident-resolver-agent/master/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Isaac12x/incident-agent/master/install.sh | sh
 uv tool update-shell
 ```
 
@@ -51,7 +51,7 @@ To install the latest published release instead, set `INCIDENT_HARNESS_CHANNEL=s
 when running the installer. To pin a release tag:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Isaac12x/incident-resolver-agent/master/install.sh | \
+curl -fsSL https://raw.githubusercontent.com/Isaac12x/incident-agent/master/install.sh | \
   INCIDENT_HARNESS_VERSION=v0.3.0 sh
 ```
 
@@ -110,7 +110,12 @@ a GitHub fork. Restart running agent services after updating.
 
 **Upgrading an older installation:** older CLIs default to the published release. Run
 `incident-agent update nightly` once to pick up merged changes, or re-run the installer
-above. A merged PR does not automatically publish a new stable release.
+above. If a pre-rename CLI fails to update because it requests the old distribution name,
+re-run the current installer above once to switch to the `incident-agent` package. A merged
+PR does not automatically publish a new stable release. The switch can leave both tool
+records visible in `uv tool list`, while the shared `incident-agent` command points to the
+new install. To remove the old record, run `uv tool uninstall incident-harness` and then
+immediately rerun the installer above to restore that shared command.
 
 `incident-agent doctor` reports executable, credential, repository, and container
 readiness in an aligned table, with green OK and red FAIL labels in terminals.

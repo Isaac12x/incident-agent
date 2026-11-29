@@ -1,4 +1,4 @@
-# Incident Harness Skill Resolver
+# Incident Agent Skill Resolver
 
 Read a matching skill before acting; when several skills apply, follow them in lifecycle order.
 
